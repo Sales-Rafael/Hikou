@@ -1,0 +1,1047 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HIKOU - Sistema Profissional</title>
+    <style>
+        /* ============================================================
+           RESET E BASE
+           ============================================================ */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #0a0e17;
+            --bg-secondary: #111927;
+            --bg-card: #1a2332;
+            --border-color: #2a3a55;
+            --text-primary: #e8edf5;
+            --text-secondary: #8ba0c7;
+            --text-muted: #5a7a9a;
+            --accent-green: #00d4aa;
+            --accent-orange: #f39c12;
+            --accent-red: #e74c3c;
+            --accent-blue: #3498db;
+            --glow-green: 0 0 30px rgba(0, 212, 170, 0.15);
+            --shadow-card: 0 8px 32px rgba(0, 0, 0, 0.4);
+            --radius: 16px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        body {
+            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            background-image: 
+                radial-gradient(ellipse at 10% 20%, rgba(0, 212, 170, 0.03) 0%, transparent 50%),
+                radial-gradient(ellipse at 90% 80%, rgba(52, 152, 219, 0.03) 0%, transparent 50%);
+        }
+
+        .container {
+            background: var(--bg-secondary);
+            padding: 30px;
+            border-radius: var(--radius);
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-card);
+            width: 100%;
+            max-width: 480px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--accent-green), transparent);
+            opacity: 0.6;
+        }
+
+        /* ============================================================
+           HEADER
+           ============================================================ */
+        .header {
+            text-align: center;
+            margin-bottom: 28px;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            font-weight: 700;
+            color: #ffffff;
+            letter-spacing: 2px;
+        }
+
+        .header h1 span {
+            color: #ffffff;
+        }
+
+        .header .subtitle {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-top: 4px;
+        }
+
+        /* ============================================================
+           STATUS CARD
+           ============================================================ */
+        .status-card {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            padding: 24px;
+            text-align: center;
+            margin-bottom: 20px;
+            border: 1px solid var(--border-color);
+            transition: var(--transition);
+        }
+
+        .status-card:hover {
+            border-color: var(--accent-green);
+            box-shadow: var(--glow-green);
+        }
+
+        .status-card .label {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .status-card .value-wrapper {
+            display: flex;
+            align-items: baseline;
+            justify-content: center;
+            gap: 4px;
+            margin: 8px 0 4px;
+        }
+
+        .status-card .value {
+            font-size: 52px;
+            font-weight: 300;
+            color: var(--text-primary);
+            line-height: 1;
+        }
+
+        .status-card .value-unit {
+            font-size: 20px;
+            color: var(--text-secondary);
+            font-weight: 400;
+        }
+
+        /* ============================================================
+           VALVE INDICATOR - STATUS DA VÁLVULA (SEM BARRA)
+           ============================================================ */
+        .valve-indicator {
+            margin: 16px 0 20px;
+            padding: 14px 18px;
+            background: var(--bg-primary);
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+        }
+
+        .valve-indicator .row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 13px;
+        }
+
+        .valve-indicator .row .label {
+            color: var(--text-muted);
+        }
+
+        .valve-indicator .row .value {
+            font-weight: 600;
+        }
+
+        /* Status da Válvula - Cores */
+        .status-aberta {
+            color: var(--accent-green) !important;
+        }
+
+        .status-fechando {
+            color: var(--accent-orange) !important;
+            animation: pulse-fechando 0.8s infinite;
+        }
+
+        .status-fechada {
+            color: var(--accent-red) !important;
+        }
+
+        .status-movendo {
+            color: var(--accent-blue) !important;
+            animation: pulse-movendo 1s infinite;
+        }
+
+        .status-indeterminado {
+            color: var(--text-muted) !important;
+        }
+
+        @keyframes pulse-fechando {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.4; }
+        }
+
+        @keyframes pulse-movendo {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        /* ============================================================
+           INPUT GROUP
+           ============================================================ */
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            margin-bottom: 6px;
+        }
+
+        .input-group .input-wrapper {
+            position: relative;
+        }
+
+        .input-group .input-wrapper .icon-input {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 16px;
+            opacity: 0.5;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 14px 16px 14px 44px;
+            font-size: 18px;
+            font-weight: 500;
+            background: var(--bg-primary);
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            color: var(--text-primary);
+            transition: var(--transition);
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: var(--accent-green);
+            box-shadow: 0 0 0 4px rgba(0, 212, 170, 0.08);
+        }
+
+        .input-group .range-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: 4px;
+            padding: 0 4px;
+        }
+
+        /* ============================================================
+           BOTÕES MANUAIS
+           ============================================================ */
+        .manual-controls {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .btn-manual {
+            padding: 18px 20px;
+            font-size: 15px;
+            font-weight: 700;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: var(--transition);
+            color: white;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            user-select: none;
+            -webkit-user-select: none;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-manual::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg, rgba(255,255,255,0.1) 0%, transparent 100%);
+            pointer-events: none;
+        }
+
+        .btn-manual:active {
+            transform: scale(0.96);
+        }
+
+        .btn-manual .emoji {
+            font-size: 20px;
+            margin-right: 8px;
+        }
+
+        .btn-manual .hint {
+            display: block;
+            font-size: 10px;
+            font-weight: 400;
+            opacity: 0.7;
+            text-transform: none;
+            letter-spacing: 0.3px;
+            margin-top: 2px;
+        }
+
+        .btn-abrir {
+            background: linear-gradient(135deg, #00b894, #00d4aa);
+            box-shadow: 0 4px 20px rgba(0, 212, 170, 0.2);
+        }
+
+        .btn-abrir:hover {
+            box-shadow: 0 6px 30px rgba(0, 212, 170, 0.35);
+            transform: translateY(-1px);
+        }
+
+        .btn-abrir:active {
+            box-shadow: 0 2px 15px rgba(0, 212, 170, 0.5);
+        }
+
+        .btn-fechar {
+            background: linear-gradient(135deg, #d35400, #f39c12);
+            box-shadow: 0 4px 20px rgba(243, 156, 18, 0.2);
+        }
+
+        .btn-fechar:hover {
+            box-shadow: 0 6px 30px rgba(243, 156, 18, 0.35);
+            transform: translateY(-1px);
+        }
+
+        .btn-fechar:active {
+            box-shadow: 0 2px 15px rgba(243, 156, 18, 0.5);
+        }
+
+        .btn-manual:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        /* ============================================================
+           BOTÕES DE AÇÃO
+           ============================================================ */
+        .action-controls {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .btn-action {
+            padding: 16px;
+            font-size: 14px;
+            font-weight: 700;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: var(--transition);
+            color: white;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-action::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg, rgba(255,255,255,0.08) 0%, transparent 100%);
+            pointer-events: none;
+        }
+
+        .btn-action:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn-action:active {
+            transform: scale(0.97);
+        }
+
+        .btn-action:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        .btn-auto-tune {
+            background: linear-gradient(135deg, #00695c, #00b894);
+            box-shadow: 0 4px 20px rgba(0, 212, 170, 0.15);
+        }
+
+        .btn-auto-tune:hover {
+            box-shadow: 0 6px 30px rgba(0, 212, 170, 0.3);
+        }
+
+        .btn-cut-flow {
+            background: linear-gradient(135deg, #922b21, #e74c3c);
+            box-shadow: 0 4px 20px rgba(231, 76, 60, 0.15);
+        }
+
+        .btn-cut-flow:hover {
+            box-shadow: 0 6px 30px rgba(231, 76, 60, 0.3);
+        }
+
+        /* ============================================================
+           SENSORES - COM ON/OFF
+           ============================================================ */
+        .sensors {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .sensor-item {
+            background: var(--bg-card);
+            border-radius: 10px;
+            padding: 12px 16px;
+            border: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: var(--transition);
+        }
+
+        .sensor-item:hover {
+            border-color: var(--text-muted);
+        }
+
+        .sensor-item .info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .sensor-item .info .icon {
+            font-size: 18px;
+        }
+
+        .sensor-item .info .name {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .sensor-item .status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .sensor-item .status .value {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-primary);
+            min-width: 36px;
+            text-align: right;
+            letter-spacing: 0.5px;
+        }
+
+        .indicator {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            transition: var(--transition);
+            flex-shrink: 0;
+        }
+
+        .indicator.on {
+            background: var(--accent-red);
+            box-shadow: 0 0 20px rgba(231, 76, 60, 0.4);
+        }
+
+        .indicator.off {
+            background: var(--accent-green);
+            box-shadow: 0 0 20px rgba(0, 212, 170, 0.2);
+        }
+
+        .status-text-on {
+            color: var(--accent-red) !important;
+        }
+
+        .status-text-off {
+            color: var(--accent-green) !important;
+        }
+
+        /* ============================================================
+           CONEXÃO
+           ============================================================ */
+        .connection {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 12px;
+            border-top: 1px solid var(--border-color);
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .connection .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            display: inline-block;
+            transition: var(--transition);
+        }
+
+        .connection .dot.online {
+            background: var(--accent-green);
+            box-shadow: 0 0 20px rgba(0, 212, 170, 0.3);
+        }
+
+        .connection .dot.offline {
+            background: var(--accent-red);
+            box-shadow: 0 0 20px rgba(231, 76, 60, 0.3);
+            animation: pulse-dot 1.5s infinite;
+        }
+
+        @keyframes pulse-dot {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        .connection .text.online {
+            color: var(--accent-green);
+        }
+
+        .connection .text.offline {
+            color: var(--accent-red);
+        }
+
+        /* ============================================================
+           TOAST
+           ============================================================ */
+        #toast {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            padding: 14px 24px;
+            border-radius: 12px;
+            color: white;
+            font-weight: 600;
+            font-size: 13px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+            transform: translateY(120px);
+            opacity: 0;
+            transition: all 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            z-index: 1000;
+            max-width: 360px;
+            backdrop-filter: blur(10px);
+        }
+
+        #toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        #toast.success {
+            background: rgba(0, 212, 170, 0.15);
+            color: var(--accent-green);
+            border: 1px solid rgba(0, 212, 170, 0.2);
+        }
+
+        #toast.error {
+            background: rgba(231, 76, 60, 0.15);
+            color: var(--accent-red);
+            border: 1px solid rgba(231, 76, 60, 0.2);
+        }
+
+        #toast.info {
+            background: rgba(52, 152, 219, 0.15);
+            color: var(--accent-blue);
+            border: 1px solid rgba(52, 152, 219, 0.2);
+        }
+
+        /* ============================================================
+           SPINNER
+           ============================================================ */
+        .spinner {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(255,255,255,0.2);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 0.8s linear infinite;
+            margin-right: 8px;
+            vertical-align: middle;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* ============================================================
+           RESPONSIVIDADE
+           ============================================================ */
+        @media (max-width: 480px) {
+            .container {
+                padding: 20px;
+                border-radius: 12px;
+            }
+
+            .status-card .value {
+                font-size: 40px;
+            }
+
+            .manual-controls {
+                grid-template-columns: 1fr 1fr;
+                gap: 8px;
+            }
+
+            .btn-manual {
+                padding: 14px 12px;
+                font-size: 13px;
+            }
+
+            .action-controls {
+                grid-template-columns: 1fr;
+                gap: 8px;
+            }
+
+            .sensors {
+                grid-template-columns: 1fr;
+            }
+
+            .header h1 {
+                font-size: 24px;
+            }
+        }
+
+        @media (max-width: 380px) {
+            .manual-controls {
+                grid-template-columns: 1fr;
+            }
+
+            .container {
+                padding: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ============================================================
+    TOAST
+    ============================================================ -->
+    <div id="toast"></div>
+
+    <!-- ============================================================
+    CONTAINER PRINCIPAL
+    ============================================================ -->
+    <div class="container">
+
+        <!-- HEADER -->
+        <div class="header">
+            <h1><span>HIKOU</span></h1>
+            <p class="subtitle">Sistema Profissional de Controle de Mistura</p>
+        </div>
+
+        <!-- STATUS CARD -->
+        <div class="status-card">
+            <div class="label">📊 Granulometria Atual</div>
+            <div class="value-wrapper">
+                <span class="value" id="valor-tamanho">--</span>
+                <span class="value-unit">mm</span>
+            </div>
+        </div>
+
+        <!-- STATUS DA VÁLVULA (SEM BARRA) -->
+        <div class="valve-indicator">
+            <div class="row">
+                <span class="label">🔧 Status da Válvula</span>
+                <span class="value status-indeterminado" id="status-valvula">Indeterminado</span>
+            </div>
+        </div>
+
+        <!-- INPUT ALVO -->
+        <div class="input-group">
+            <label for="input-alvo">🎯 Granulometria Alvo</label>
+            <div class="input-wrapper">
+                <span class="icon-input">📏</span>
+                <input type="number" id="input-alvo" step="0.1" min="1.0" max="10.0" value="5.0">
+            </div>
+            <div class="range-labels">
+                <span>1.0 mm</span>
+                <span>10.0 mm</span>
+            </div>
+        </div>
+
+        <!-- CONTROLES MANUAIS (SEGURAR) -->
+        <div class="manual-controls">
+            <button class="btn-manual btn-abrir" 
+                    id="btn-abrir"
+                    onmousedown="iniciarManual('ABRIR')" 
+                    onmouseup="pararManual()"
+                    onmouseleave="pararManual()"
+                    ontouchstart="iniciarManual('ABRIR')"
+                    ontouchend="pararManual()"
+                    ontouchcancel="pararManual()">
+                <span class="emoji">🔓</span> ABRIR
+                <span class="hint">⟳ Segure para abrir</span>
+            </button>
+            <button class="btn-manual btn-fechar" 
+                    id="btn-fechar"
+                    onmousedown="iniciarManual('FECHAR')" 
+                    onmouseup="pararManual()"
+                    onmouseleave="pararManual()"
+                    ontouchstart="iniciarManual('FECHAR')"
+                    ontouchend="pararManual()"
+                    ontouchcancel="pararManual()">
+                <span class="emoji">🔒</span> FECHAR
+                <span class="hint">⟳ Segure para fechar</span>
+            </button>
+        </div>
+
+        <!-- AÇÕES -->
+        <div class="action-controls">
+            <button class="btn-action btn-auto-tune" id="btn-auto" onclick="enviarComando('AUTO TUNE')">
+                🤖 Auto Tune
+            </button>
+            <button class="btn-action btn-cut-flow" id="btn-stop" onclick="enviarComando('CORTAR_FLUXO')">
+                ⏹️ Cortar Fluxo
+            </button>
+        </div>
+
+        <!-- SENSORES - COM ON/OFF -->
+        <div class="sensors">
+            <div class="sensor-item">
+                <div class="info">
+                    <span class="icon">🔒</span>
+                    <span class="name">Fechado</span>
+                </div>
+                <div class="status">
+                    <span class="indicator off" id="ind-fc1"></span>
+                    <span class="value status-text-off" id="fc-fechado">OFF</span>
+                </div>
+            </div>
+            <div class="sensor-item">
+                <div class="info">
+                    <span class="icon">🔓</span>
+                    <span class="name">Aberto</span>
+                </div>
+                <div class="status">
+                    <span class="indicator off" id="ind-fc2"></span>
+                    <span class="value status-text-off" id="fc-aberto">OFF</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- CONEXÃO -->
+        <div class="connection">
+            <span class="dot offline" id="status-dot"></span>
+            <span class="text offline" id="status-texto">Desconectado</span>
+        </div>
+
+    </div>
+
+    <!-- ============================================================
+    SCRIPT
+    ============================================================ -->
+    <script>
+        // ============================================================
+        //  CONTROLE MANUAL - SEGURAR PARA MOVER
+        // ============================================================
+
+        let manualAtivo = false;
+        let manualStatusForcado = false;  // FLAG PARA FORÇAR O STATUS "EM MOVIMENTO"
+
+        function iniciarManual(direcao) {
+            manualAtivo = true;
+            manualStatusForcado = true;  // ATIVA O STATUS FORÇADO
+            
+            const btn = direcao === 'ABRIR' ? document.getElementById('btn-abrir') : document.getElementById('btn-fechar');
+            btn.style.transform = 'scale(0.94)';
+            
+            // ==========================================================
+            //  FORÇA O STATUS "EM MOVIMENTO" IMEDIATAMENTE
+            // ==========================================================
+            const statusEl = document.getElementById('status-valvula');
+            statusEl.textContent = '⏳ Válvula em Movimento';
+            statusEl.className = 'value status-movendo';
+            
+            fetch('/api/comando', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ 
+                    acao: `MANUAL_${direcao}`,
+                    alvo: '0'
+                })
+            })
+            .then(response => response.json())
+            .catch(error => console.error('❌ Erro:', error));
+        }
+
+        function pararManual() {
+            document.getElementById('btn-abrir').style.transform = '';
+            document.getElementById('btn-fechar').style.transform = '';
+            
+            if (manualAtivo) {
+                manualAtivo = false;
+                manualStatusForcado = false;  // DESATIVA O STATUS FORÇADO
+                
+                fetch('/api/comando', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ 
+                        acao: 'MANUAL_PARAR',
+                        alvo: '0'
+                    })
+                })
+                .catch(error => console.error('❌ Erro:', error));
+            }
+        }
+
+        // ============================================================
+        //  COMANDOS GERAIS
+        // ============================================================
+
+        function mostrarToast(mensagem, tipo = 'info') {
+            const toast = document.getElementById('toast');
+            toast.textContent = mensagem;
+            toast.className = tipo;
+            void toast.offsetWidth;
+            toast.classList.add('show');
+            
+            clearTimeout(toast._timeout);
+            toast._timeout = setTimeout(() => {
+                toast.classList.remove('show');
+            }, 4000);
+        }
+
+        // ============================================================
+        //  VARIÁVEIS PARA CONTROLE DE STATUS
+        // ============================================================
+        let cortarFluxoAtivo = false;
+        let autoTuneAtivo = false;
+
+        function enviarComando(acao) {
+            const alvo = document.getElementById('input-alvo').value;
+            const btnAuto = document.getElementById('btn-auto');
+            const btnStop = document.getElementById('btn-stop');
+            
+            if (manualAtivo) {
+                pararManual();
+            }
+            
+            btnAuto.disabled = true;
+            btnStop.disabled = true;
+            
+            // ==========================================================
+            //  SE FOR AUTO TUNE, ATIVA "EM MOVIMENTO"
+            // ==========================================================
+            if (acao === 'AUTO TUNE') {
+                autoTuneAtivo = true;
+                const statusEl = document.getElementById('status-valvula');
+                statusEl.textContent = '⏳ Válvula em Movimento';
+                statusEl.className = 'value status-movendo';
+                btnAuto.innerHTML = '<span class="spinner"></span> Iniciando...';
+                cortarFluxoAtivo = false;
+            } 
+            // ==========================================================
+            //  SE FOR CORTAR FLUXO, ATIVA "FECHANDO..."
+            // ==========================================================
+            else if (acao === 'CORTAR_FLUXO') {
+                cortarFluxoAtivo = true;
+                autoTuneAtivo = false;
+                const statusEl = document.getElementById('status-valvula');
+                statusEl.textContent = '🔒 Válvula Fechando...';
+                statusEl.className = 'value status-fechando';
+                btnStop.innerHTML = '<span class="spinner"></span> Parando...';
+            } else {
+                btnStop.innerHTML = '<span class="spinner"></span> Parando...';
+            }
+            
+            fetch('/api/comando', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ acao: acao, alvo: alvo })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'sucesso') {
+                    mostrarToast(data.mensagem, 'success');
+                } else {
+                    mostrarToast(data.mensagem || '❌ Falha no comando', 'error');
+                }
+            })
+            .catch(error => {
+                console.error('❌ Erro:', error);
+                mostrarToast('❌ Erro de comunicação com o servidor', 'error');
+            })
+            .finally(() => {
+                btnAuto.disabled = false;
+                btnStop.disabled = false;
+                btnAuto.innerHTML = '🤖 Auto Tune';
+                btnStop.innerHTML = '⏹️ Cortar Fluxo';
+            });
+        }
+
+        // ============================================================
+        //  ATUALIZAÇÃO DE STATUS - LÓGICA CORRIGIDA COM PRIORIDADES
+        // ============================================================
+
+        let ultimoFc1 = -1;
+        let ultimoFc2 = -1;
+        let contadorParado = 0;
+
+        function atualizarStatus() {
+            fetch('/api/status')
+            .then(response => response.json())
+            .then(data => {
+                // Conexão
+                const dot = document.getElementById('status-dot');
+                const texto = document.getElementById('status-texto');
+                
+                if (data.conectado) {
+                    dot.className = 'dot online';
+                    texto.className = 'text online';
+                    texto.textContent = 'Conectado';
+                } else {
+                    dot.className = 'dot offline';
+                    texto.className = 'text offline';
+                    texto.textContent = 'Desconectado';
+                }
+                
+                // Granulometria
+                const valor = document.getElementById('valor-tamanho');
+                if (data.tamanho !== undefined && data.tamanho !== null) {
+                    valor.textContent = data.tamanho.toFixed(2);
+                } else {
+                    valor.textContent = '--';
+                }
+                
+                // ==========================================================
+                //  SENSORES DE FIM DE CURSO - ON / OFF
+                // ==========================================================
+                const fc1 = data.fc1 || 0;
+                const fc2 = data.fc2 || 0;
+
+                // Sensor Fechado (fc1)
+                const fc1Text = document.getElementById('fc-fechado');
+                const ind1 = document.getElementById('ind-fc1');
+                
+                if (fc1 === 1) {
+                    fc1Text.textContent = 'ON';
+                    fc1Text.className = 'value status-text-on';
+                    ind1.className = 'indicator on';
+                } else {
+                    fc1Text.textContent = 'OFF';
+                    fc1Text.className = 'value status-text-off';
+                    ind1.className = 'indicator off';
+                }
+
+                // Sensor Aberto (fc2)
+                const fc2Text = document.getElementById('fc-aberto');
+                const ind2 = document.getElementById('ind-fc2');
+                
+                if (fc2 === 1) {
+                    fc2Text.textContent = 'ON';
+                    fc2Text.className = 'value status-text-on';
+                    ind2.className = 'indicator on';
+                } else {
+                    fc2Text.textContent = 'OFF';
+                    fc2Text.className = 'value status-text-off';
+                    ind2.className = 'indicator off';
+                }
+
+                // ==========================================================
+                //  STATUS DA VÁLVULA - LÓGICA POR PRIORIDADE
+                // ==========================================================
+                const statusEl = document.getElementById('status-valvula');
+
+                // ==========================================================
+                //  PRIORIDADE 0: STATUS MANUAL FORÇADO (BOTÃO SEGURANDO)
+                //  ISSO SOBRESCREVE QUALQUER OUTRO STATUS ENQUANTO O BOTÃO
+                //  ESTIVER PRESSIONADO!
+                // ==========================================================
+                if (manualStatusForcado) {
+                    // MANTÉM O STATUS "EM MOVIMENTO" ENQUANTO O BOTÃO ESTIVER PRESSIONADO
+                    statusEl.textContent = '⏳ Válvula em Movimento';
+                    statusEl.className = 'value status-movendo';
+                    return;  // SAI DA FUNÇÃO, NÃO EXECUTA O RESTO
+                }
+
+                // PRIORIDADE 1: Sensor FECHADO acionado
+                if (fc1 === 1) {
+                    statusEl.textContent = '🔒 Válvula Fechada';
+                    statusEl.className = 'value status-fechada';
+                    cortarFluxoAtivo = false;
+                    autoTuneAtivo = false;
+                } 
+                // PRIORIDADE 2: CORTAR FLUXO ativo
+                else if (cortarFluxoAtivo) {
+                    statusEl.textContent = '🔒 Válvula Fechando...';
+                    statusEl.className = 'value status-fechando';
+                } 
+                // PRIORIDADE 3: AUTO TUNE ativo (motor em movimento)
+                else if (autoTuneAtivo) {
+                    statusEl.textContent = '⏳ Válvula em Movimento';
+                    statusEl.className = 'value status-movendo';
+                } 
+                // PRIORIDADE 4: Sensor ABERTO acionado
+                else if (fc2 === 1) {
+                    statusEl.textContent = '🔓 Válvula Aberta';
+                    statusEl.className = 'value status-aberta';
+                    autoTuneAtivo = false;
+                } 
+                // PRIORIDADE 5: Nenhum sensor e motor parado → Válvula Aberta
+                else {
+                    statusEl.textContent = '🔓 Válvula Aberta';
+                    statusEl.className = 'value status-aberta';
+                    autoTuneAtivo = false;
+                }
+            })
+            .catch(error => {
+                console.warn('⚠️ Erro ao buscar status:', error);
+                document.getElementById('status-dot').className = 'dot offline';
+                document.getElementById('status-texto').className = 'text offline';
+                document.getElementById('status-texto').textContent = 'Erro de conexão';
+            });
+        }
+
+        // ============================================================
+        //  INICIALIZAÇÃO
+        // ============================================================
+
+        console.log('🚀 HIKOU - Sistema Profissional');
+        console.log('📡 Atualizando status a cada 500ms');
+        console.log('💡 Segure ABRIR ou FECHAR para movimentar o motor');
+        console.log('📌 Sensores: 1 = ON (🔴) | 0 = OFF (🟢)');
+
+        atualizarStatus();
+        setInterval(atualizarStatus, 500);
+    </script>
+
+</body>
+</html>
